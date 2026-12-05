@@ -142,16 +142,39 @@ class InputIsolationContractTest {
         }
         var isolation = classNode("/dev/aod/mcmcp/client/InputIsolationController.class");
         var intercept = method(isolation, "interceptKeyPress");
-        assertThat(fieldAccesses(intercept)).contains("net/minecraft/client/Options#keyToggleGui");
+        String toggle = "dev/aod/mcmcp/client/InputIsolationController#toggleHudInGameplay";
         assertThat(invocations(intercept)).containsSubsequence(
                 "dev/aod/mcmcp/client/InputIsolationController#keyDecision",
-                "net/minecraft/client/gui/Gui#screen",
-                "net/minecraft/client/gui/Gui#overlay",
-                "net/minecraft/client/KeyMapping#matches",
-                "net/minecraft/client/gui/Hud#toggle",
+                "com/mojang/blaze3d/platform/InputConstants#getKey",
+                toggle,
                 "dev/aod/mcmcp/client/InputIsolationController$KeyDecision#cancelsVanilla");
         assertThat(invocations(intercept)).doesNotContain(
                 "net/minecraft/client/KeyMapping#click", "net/minecraft/client/KeyMapping#set");
+
+        var gameplay = method(isolation, "toggleHudInGameplay");
+        assertThat(fieldAccesses(gameplay)).contains("net/minecraft/client/Options#keyToggleGui");
+        assertThat(invocations(gameplay)).containsSubsequence(
+                "net/minecraft/client/gui/Gui#screen",
+                "net/minecraft/client/gui/Gui#overlay",
+                "net/minecraft/client/KeyMapping#isActiveAndMatches",
+                "net/minecraft/client/gui/Hud#toggle").doesNotContain(
+                        "net/minecraft/client/KeyMapping#matches",
+                        "net/minecraft/client/KeyMapping#click",
+                        "net/minecraft/client/KeyMapping#set");
+    }
+
+    @Test
+    void isolatedMouseHudToggleChecksTheMouseBindingAndStillConsumesTheRawEvent() throws Exception {
+        var mouse = method(classNode("/dev/aod/mcmcp/client/InputIsolationController.class"),
+                "onMouseButton");
+        assertThat(fieldAccesses(mouse)).contains("com/mojang/blaze3d/platform/InputConstants$Type#MOUSE");
+        assertThat(invocations(mouse)).containsSubsequence(
+                "java/util/BitSet#set",
+                "com/mojang/blaze3d/platform/InputConstants$Type#getOrCreate",
+                "dev/aod/mcmcp/client/InputIsolationController#toggleHudInGameplay",
+                "dev/aod/mcmcp/client/AutomationIndicatorController#dispatchConsentPromptPrimaryClick",
+                "dev/aod/mcmcp/client/AutomationIndicatorController#dispatchPrimaryClick",
+                "net/neoforged/neoforge/client/event/InputEvent$MouseButton$Pre#setCanceled");
     }
 
     @Test

@@ -325,10 +325,11 @@ health、支持面、流体、被攻撃などは第10章の危険度判定へ渡
 
 ### 6.4 物理入力の隔離
 
-evaluation-turn leaseがないOFFとREADYではMinecraft本来の入力を変更しない。AGENTとRECOVERING、およびevaluation-turn leaseがactiveなREADYでは、Minecraftウィンドウへ届いた物理キーボード・マウス入力を次の2種類だけ例外として受理し、それ以外はVanillaのgameplay、camera、Screen widgetへ渡さない。
+evaluation-turn leaseがないOFFとREADYではMinecraft本来の入力を変更しない。AGENTとRECOVERING、およびevaluation-turn leaseがactiveなREADYでは、Minecraftウィンドウへ届いた物理キーボード・マウス入力を次の例外だけ受理し、それ以外はVanillaのgameplay、camera、Screen widgetへ渡さない。
 
 1. Esc
 2. MCMCP状態ボタンのhit box内に対する左クリック
+3. Screenやoverlayが開いていないゲームプレイ中の、標準の「GUIの表示切替」に割り当てたキーまたはマウスボタンの押下。NeoForgeの修飾キー条件を満たす場合にHUDを切り替え、この入力を他の割り当てやゲーム操作へ渡さない。
 
 Alt+TabなどOSが処理する操作や他アプリの入力は対象外である。物理入力を検出しただけでActionを停止する仕様は廃止する。これにより、chatを開いたままfocusを外してもActionは継続でき、誤った移動、視点、attack、use、inventory操作は混入しない。
 
@@ -362,7 +363,7 @@ evaluation-turn acquire時は「推論中・入力ロック中 — Escで緊急�
 
 HUD表示時、AGENTまたはRECOVERING中は、gameplayとScreenの双方でゲーム画面の外縁へ2 pxの黄色枠を表示する。evaluation-turn leaseがactiveでActionを実行していない推論区間は2 pxのcyan枠を表示し、Action開始と同じframeでyellowへ切り替え、Action terminal後もleaseがactiveならcyanへ戻す。通常のREADY、OFF、FAULTでは表示しない。evaluation-turnの色は公開control stateや`agent_get_state.control.mode`を増やさないUI専用presentationである。
 
-ゲームプレイ中の「GUIの表示切替」（既定F1）はMCMCPのHUDにも適用する。非表示中は右下のHUDアイコン、状態通知、Screen上を含む外縁の装飾を描画せず、再表示するとその時点の状態に従って描画する。ScreenのMCP ON/OFF・設定ボタンや同意画面は操作できる。入力隔離中もゲームプレイ画面で同じキーによるHUD表示切替だけを許可し、MCPの状態、他の入力の隔離、Escによる緊急停止は変えない。
+ゲームプレイ中の「GUIの表示切替」（既定F1）はMCMCPのHUDにも適用する。非表示中は右下のHUDアイコン、状態通知、Screen上を含む外縁の装飾を描画せず、再表示するとその時点の状態に従って描画する。ScreenのMCP ON/OFF・設定ボタンや同意画面は操作できる。入力隔離中も6.4の同じ割り当てによるHUD表示切替だけを許可し、MCPの状態、他の入力の隔離、Escによる緊急停止は変えない。
 
 chat、inventory、pause menuを含む任意の`Screen`表示中は、「icon + 状態文 + MCP操作 ON/OFF」の1 buttonを追加する。原則は右下だが、chatでは入力欄と候補一覧を塞がないよう右上へ配置する。
 
