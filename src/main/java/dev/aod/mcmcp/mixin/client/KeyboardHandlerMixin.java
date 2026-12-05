@@ -25,8 +25,9 @@ abstract class KeyboardHandlerMixin {
             int action,
             KeyEvent event,
             CallbackInfo callback) {
-        if (InputIsolationController.interceptKeyPress(
-                Minecraft.getInstance(), action, event)) {
+        var minecraft = Minecraft.getInstance();
+        if (window == minecraft.getWindow().handle()
+                && InputIsolationController.interceptKeyPress(minecraft, action, event)) {
             callback.cancel();
         }
     }

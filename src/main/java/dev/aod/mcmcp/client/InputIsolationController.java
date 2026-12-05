@@ -111,7 +111,17 @@ public final class InputIsolationController {
         var decision = keyDecision(
                 current.runtime.automationUiSnapshot().state(), event.key(), action);
         return switch (decision) {
-            case PASS, BLOCK -> decision.cancelsVanilla();
+            case PASS -> decision.cancelsVanilla();
+            case BLOCK -> {
+                if (action == InputConstants.PRESS
+                        && minecraft.gui.screen() == null
+                        && minecraft.gui.overlay() == null
+                        && minecraft.options.keyToggleGui.matches(event)) {
+                    // Toggle only the HUD; a shared binding must not trigger gameplay input.
+                    minecraft.gui.hud.toggle();
+                }
+                yield decision.cancelsVanilla();
+            }
             case EMERGENCY_STOP -> {
                 if (current.runtime.automationUiSnapshot().state()
                         != AutomationUiSnapshot.State.CONSENT_PENDING

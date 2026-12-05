@@ -193,7 +193,8 @@ public final class AutomationIndicatorController {
         var snapshot = runtime.automationUiSnapshot();
         observeState(snapshot.state(), System.nanoTime());
         if (minecraft.level == null
-                || minecraft.player == null) {
+                || minecraft.player == null
+                || minecraft.gui.hud.isHidden()) {
             return;
         }
 
@@ -967,6 +968,10 @@ public final class AutomationIndicatorController {
                             getRight() - BUTTON_PADDING,
                             getY(),
                             getBottom());
+            // Keep the Screen controls usable; the border is a HUD decoration.
+            if (Minecraft.getInstance().gui.hud.isHidden()) {
+                return;
+            }
             if (executionBorderVisible(state)) {
                 drawExecutionBorder(graphics);
             } else if (consentBorderVisible(state)) {

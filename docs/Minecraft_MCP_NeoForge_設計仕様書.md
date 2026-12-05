@@ -360,7 +360,9 @@ Vanillaがsingleplayerを実際にpauseしている間はActionをcancelせず�
 
 evaluation-turn acquire時は「推論中・入力ロック中 — Escで緊急停止」、AGENT開始時は「自動操作中 — Escで緊急停止」という短いoverlay noticeを3秒間だけ出し、その後はiconと外縁だけに戻す。
 
-AGENTまたはRECOVERING中は、gameplayとScreenの双方でゲーム画面の外縁へ2 pxの黄色枠を常時表示する。evaluation-turn leaseがactiveでActionを実行していない推論区間は2 pxのcyan枠を表示し、Action開始と同じframeでyellowへ切り替え、Action terminal後もleaseがactiveならcyanへ戻す。通常のREADY、OFF、FAULTでは表示しない。evaluation-turnの色は公開control stateや`agent_get_state.control.mode`を増やさないUI専用presentationである。
+HUD表示時、AGENTまたはRECOVERING中は、gameplayとScreenの双方でゲーム画面の外縁へ2 pxの黄色枠を表示する。evaluation-turn leaseがactiveでActionを実行していない推論区間は2 pxのcyan枠を表示し、Action開始と同じframeでyellowへ切り替え、Action terminal後もleaseがactiveならcyanへ戻す。通常のREADY、OFF、FAULTでは表示しない。evaluation-turnの色は公開control stateや`agent_get_state.control.mode`を増やさないUI専用presentationである。
+
+ゲームプレイ中の「GUIの表示切替」（既定F1）はMCMCPのHUDにも適用する。非表示中は右下のHUDアイコン、状態通知、Screen上を含む外縁の装飾を描画せず、再表示するとその時点の状態に従って描画する。ScreenのMCP ON/OFF・設定ボタンや同意画面は操作できる。入力隔離中もゲームプレイ画面で同じキーによるHUD表示切替だけを許可し、MCPの状態、他の入力の隔離、Escによる緊急停止は変えない。
 
 chat、inventory、pause menuを含む任意の`Screen`表示中は、「icon + 状態文 + MCP操作 ON/OFF」の1 buttonを追加する。原則は右下だが、chatでは入力欄と候補一覧を塞がないよう右上へ配置する。
 
@@ -1757,7 +1759,7 @@ mmc-pack.json、既存MOD、world、server設定は書き換えない。
 - evaluation-turn acquire時の推論・入力lock案内は3秒で消える
 - AGENT開始時のEsc案内は3秒で消える
 - Screen表示中は右下にicon、状態文、ON/OFF buttonを表示
-- AGENT/RECOVERING中はgameplay、chat、inventory、menuの外縁に2 pxの黄色枠を表示し、停止後は同じframeで消える
+- HUD表示時はAGENT/RECOVERING中にgameplay、chat、inventory、menuの外縁に2 pxの黄色枠を表示し、停止後は同じframeで消える。GUIの表示切替でMCMCPのHUDと外縁も非表示・再表示できる
 - evaluation-turnの推論区間は2 pxのcyan枠、Action / recovery中はyellow枠となり、正常release、Esc、UI OFF、world境界、shutdown、runner終了、stream切断、deadlineの入力解放後に枠が消える
 - evaluation-turn terminalを公開した時点でinput ownerがなく全Actionがterminalであり、通常完了とEscではMCP操作ONのREADYを維持する
 - iconはOFF、READY、AGENT、RECOVERING、FAULTで色と輪郭が異なる
