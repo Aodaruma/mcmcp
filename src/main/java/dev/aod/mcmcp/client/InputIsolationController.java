@@ -71,8 +71,11 @@ public final class InputIsolationController {
 
         if (event.getAction() == InputConstants.PRESS && button >= 0) {
             swallowedMouseButtons.set(button);
+            var minecraft = Minecraft.getInstance();
+            if (isolated) {
+                toggleHudInGameplay(minecraft, InputConstants.Type.MOUSE.getOrCreate(button));
+            }
             if (button == 0) {
-                var minecraft = Minecraft.getInstance();
                 if (!indicator.dispatchConsentPromptPrimaryClick(
                         minecraft, event.getMouseButtonInfo())) {
                     indicator.dispatchPrimaryClick(minecraft, event.getMouseButtonInfo());
@@ -111,7 +114,13 @@ public final class InputIsolationController {
         var decision = keyDecision(
                 current.runtime.automationUiSnapshot().state(), event.key(), action);
         return switch (decision) {
-            case PASS, BLOCK -> decision.cancelsVanilla();
+            case PASS -> decision.cancelsVanilla();
+            case BLOCK -> {
+                if (action == InputConstants.PRESS) {
+                    toggleHudInGameplay(minecraft, InputConstants.getKey(event));
+                }
+                yield decision.cancelsVanilla();
+            }
             case EMERGENCY_STOP -> {
                 if (current.runtime.automationUiSnapshot().state()
                         != AutomationUiSnapshot.State.CONSENT_PENDING
@@ -121,6 +130,15 @@ public final class InputIsolationController {
                 yield decision.cancelsVanilla();
             }
         };
+    }
+
+    private static void toggleHudInGameplay(Minecraft minecraft, InputConstants.Key input) {
+        if (minecraft.gui.screen() == null
+                && minecraft.gui.overlay() == null
+                && minecraft.options.keyToggleGui.isActiveAndMatches(input)) {
+            // Do not notify other mappings that share this binding.
+            minecraft.gui.hud.toggle();
+        }
     }
 
     /** Called by the CharacterEvent and IME pre-edit mixin entry points. */

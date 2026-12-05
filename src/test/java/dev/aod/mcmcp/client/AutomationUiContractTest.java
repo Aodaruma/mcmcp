@@ -3,6 +3,7 @@ package dev.aod.mcmcp.client;
 import dev.aod.mcmcp.runtime.AutomationUiSnapshot;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -65,7 +66,43 @@ class AutomationUiContractTest {
                         "dev/aod/mcmcp/client/McmcpClientConfig#hudOffsetY")
                 .containsSubsequence(
                         "dev/aod/mcmcp/client/AutomationIndicatorController#drawActiveNotice",
-                        "net/minecraft/client/gui/Gui#screen");
+                         "net/minecraft/client/gui/Gui#screen");
+    }
+
+    @Test
+    void vanillaHudVisibilityGuardsAllHudDecorationsAndLeavesScreenControlsVisible()
+            throws Exception {
+        var hud = method(
+                classNode("/dev/aod/mcmcp/client/AutomationIndicatorController.class"),
+                "renderHud");
+        var screenButton = method(
+                classNode("/dev/aod/mcmcp/client/AutomationIndicatorController$IndicatorButton.class"),
+                "extractContents");
+        String controller = "dev/aod/mcmcp/client/AutomationIndicatorController#";
+        String hidden = "net/minecraft/client/gui/Hud#isHidden";
+
+        assertThat(invocations(hud)).containsSubsequence(
+                controller + "observeState", hidden,
+                controller + "drawExecutionBorder", controller + "drawConsentBorder",
+                controller + "drawEvaluationBorder", controller + "drawActiveNotice",
+                controller + "drawIcon");
+        assertThat(invocations(screenButton)).containsSubsequence(
+                controller + "drawIcon", hidden,
+                controller + "drawExecutionBorder", controller + "drawConsentBorder",
+                controller + "drawEvaluationBorder");
+        for (var render : List.of(hud, screenButton)) {
+            var hideCheck = java.util.Arrays.stream(render.instructions.toArray())
+                    .filter(instruction -> instruction instanceof MethodInsnNode call
+                            && (call.owner + "#" + call.name).equals(hidden))
+                    .findFirst().orElseThrow();
+            var branch = hideCheck.getNext();
+            assertThat(branch.getOpcode()).isEqualTo(Opcodes.IFEQ);
+            var next = branch.getNext();
+            while (next.getOpcode() < 0) {
+                next = next.getNext();
+            }
+            assertThat(next.getOpcode()).isEqualTo(Opcodes.RETURN);
+        }
     }
 
     @Test
